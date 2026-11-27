@@ -1,0 +1,24 @@
+// =====================================================================
+//  CONFIGURAZIONE DEL SITO  –  è l'unico file da modificare
+// =====================================================================
+window.ESCAPE_CONFIG = {
+  // Incolla qui l'URL della "App web" di Google Apps Script (vedi LEGGIMI.md).
+  // Finché resta vuoto il sito funziona in MODALITÀ DEMO: le prenotazioni
+  // restano solo nel browser di chi le fa (utile per provarlo).
+  API_URL: 'https://script.google.com/macros/s/AKfycbycrpYO-2j970aSMfP-YNw-NGgrbR64kytxVGDPhuh4K8EkEMC6_q3tHWjhvTBvCQeYCg/exec',
+
+  // Giorni e fasce orarie (devono essere uguali a quelli in backend/Code.gs)
+  DAYS: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'],
+  SLOTS: ['15:00', '16:30', '18:00', '19:30', '21:00', '22:30'],
+
+  // Giocatori per squadra
+  MIN_PLAYERS: 2,
+  MAX_PLAYERS: 6,
+
+  LUOGO: 'Salemi (TP)',
+
+  CONTATTI: [
+    { nome: 'Emanuele', telefono: '3893415009' },
+    { nome: 'Vito', telefono: '3248080225' },
+  ],
+};

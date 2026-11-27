@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Escape Room · #NESCIDICCADINTRASITAFIRI</title>
+  <meta name="description" content="Escape room III edizione dell'Associazione Giovani di Salemi. 27–30 dicembre: prenota la tua fascia e scala la classifica.">
+  <meta name="theme-color" content="#070605">
+  <meta property="og:title" content="Escape Room · III Edizione">
+  <meta property="og:description" content="27–30 dicembre · Salemi. Prenota la tua fascia: chi entra gioca, chi perde resta.">
+  <meta property="og:image" content="assets/locandina.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <!-- shared SVG symbols -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <path id="spade" d="M50 2 C58 18 100 40 100 64 C100 82 82 90 62 80 C64 90 70 97 80 100 L20 100 C30 97 36 90 38 80 C18 90 0 82 0 64 C0 40 42 18 50 2Z"/>
+      <path id="heart" d="M50 96 C22 72 0 54 0 30 C0 12 14 2 28 2 C40 2 47 10 50 18 C53 10 60 2 72 2 C86 2 100 12 100 30 C100 54 78 72 50 96Z"/>
+      <path id="diamond" d="M50 0 L86 50 L50 100 L14 50Z"/>
+      <path id="club" d="M50 6 a21 21 0 1 1 -0.1 0 Z M27 38 a21 21 0 1 1 -0.1 0 Z M73 38 a21 21 0 1 1 -0.1 0 Z M45 58 C45 80 38 92 28 100 L72 100 C62 92 55 80 55 58Z"/>
+      <radialGradient id="burn"><stop offset=".25" stop-color="#2a160a" stop-opacity=".9"/><stop offset=".5" stop-color="#5a3518" stop-opacity=".45"/><stop offset="1" stop-color="#7a4a20" stop-opacity="0"/></radialGradient>
+      <filter id="stampTex" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.45" result="m"/>
+        <feComposite in="SourceGraphic" in2="m" operator="in"/>
+      </filter>
+      <path id="ring71" d="M0 -71 a71 71 0 1 1 -0.1 0"/>
+    </defs>
+  </svg>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Torna su">
+      <img src="assets/logo.png" alt="" width="36" height="36">
+      <span>Giovani di Salemi</span>
+    </a>
+    <nav>
+      <a href="#prenota">Prenota</a>
+      <a href="#classifica">Classifica</a>
+      <a href="#info">Info</a>
+    </nav>
+  </header>
+
+  <!-- ========================= HERO ========================= -->
+  <section class="hero" id="top">
+    <div class="room" aria-hidden="true">
+      <div class="lamp-rig">
+        <div class="cord"></div>
+        <svg class="lamp" viewBox="0 0 240 90" width="240" height="90">
+          <defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#0c2618"/><stop offset=".45" stop-color="#2f6b46"/><stop offset=".6" stop-color="#3d7d55"/><stop offset="1" stop-color="#0a1f14"/></linearGradient></defs>
+          <rect x="106" y="0" width="28" height="22" rx="3" fill="#1e1a12"/>
+          <path d="M66 20 L174 20 L232 82 L8 82 Z" fill="url(#shade)"/>
+          <path d="M66 20 L174 20 L180 28 L60 28Z" fill="#000" opacity=".35"/>
+          <ellipse class="bulb" cx="120" cy="83" rx="112" ry="8" fill="#fff4d8"/>
+          <ellipse cx="120" cy="83" rx="112" ry="8" fill="none" stroke="#c9a14a" stroke-width="2"/>
+        </svg>
+        <div class="halo"></div>
+        <div class="cone"></div>
+      </div>
+      <div class="smoke s1"></div><div class="smoke s2"></div><div class="smoke s3"></div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="ace-wrap">
+        <svg class="ace" viewBox="-178 -249 356 498" role="img" aria-label="Asso di picche crivellato di colpi, con timbro III edizione">
+          <rect x="-178" y="-249" width="356" height="498" rx="22" fill="#f4ecd9"/>
+          <rect x="-159" y="-230" width="318" height="460" rx="9" fill="none" stroke="#9d1d1a" stroke-width="2"/>
+          <rect x="-153" y="-224" width="306" height="448" rx="6" fill="none" stroke="#9d1d1a" stroke-width=".8"/>
+          <g class="idx"><text x="-138" y="-163" font-family="Gloock" font-size="55" fill="#15110d">A</text><use href="#spade" transform="translate(-137 -151) scale(.36)" fill="#15110d"/></g>
+          <g class="idx" transform="rotate(180)"><text x="-138" y="-163" font-family="Gloock" font-size="55" fill="#15110d">A</text><use href="#spade" transform="translate(-137 -151) scale(.36)" fill="#15110d"/></g>
+          <use href="#spade" transform="translate(-113 -119) scale(2.26)" fill="#15110d"/>
+          <use href="#spade" transform="translate(-113 -119) scale(2.26) translate(9 9) scale(.82)" fill="none" stroke="#f4ecd9" stroke-width=".55" opacity=".7"/>
+          <g transform="translate(-26 -30)"><g class="hole h1"><circle r="35" fill="url(#burn)"/><circle r="11" fill="#3a2414"/><circle r="8.6" fill="#050403"/></g></g>
+          <g transform="translate(38 28)"><g class="hole h2"><circle r="30" fill="url(#burn)"/><circle r="9.5" fill="#3a2414"/><circle r="7.4" fill="#050403"/></g></g>
+          <g transform="translate(-104 126)"><g class="hole h3"><circle r="26" fill="url(#burn)"/><circle r="8" fill="#3a2414"/><circle r="6.2" fill="#050403"/></g></g>
+          <g transform="translate(100 -157) rotate(16) scale(.78)"><g class="stamp" filter="url(#stampTex)">
+            <circle r="98" fill="none" stroke="#b3261e" stroke-width="5"/>
+            <circle r="91" fill="none" stroke="#b3261e" stroke-width="1.2"/>
+            <circle r="64" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+            <text font-family="Big Shoulders" font-weight="700" font-size="19" letter-spacing="4.6" fill="#b3261e"><textPath href="#ring71">ESCAPE ROOM · III EDIZIONE · </textPath></text>
+            <text y="14" text-anchor="middle" font-family="Gloock" font-size="62" fill="#b3261e">III</text>
+            <text y="40" text-anchor="middle" font-family="Big Shoulders" font-weight="700" font-size="15" letter-spacing="4" fill="#b3261e">EDIZIONE</text>
+          </g></g>
+          <rect x="-178" y="-249" width="356" height="498" rx="22" fill="url(#cardLight)"/>
+          <defs><linearGradient id="cardLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc46b" stop-opacity=".25"/><stop offset=".6" stop-color="#ffc46b" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+        </svg>
+      </div>
+
+      <h1 class="title">Escape Room</h1>
+      <div class="rule"></div>
+      <p class="hashtag">#NESCIDICCADINTRASITAFIRI</p>
+      <p class="when"><span>27 — 30 dicembre</span><i aria-hidden="true">·</i><span class="js-luogo">Salemi</span></p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#prenota">Prenota la tua fascia</a>
+        <a class="btn btn-ghost" href="#classifica">Vedi la classifica</a>
+      </div>
+    </div>
+    <a class="scroll-hint" href="#prenota" aria-label="Scorri giù"><span></span></a>
+  </section>
+
+  <!-- ========================= PRENOTA ========================= -->
+  <section class="section" id="prenota">
+    <div class="wrap">
+      <p class="kicker">Il tavolo è aperto</p>
+      <h2>Prenota la tua fascia</h2>
+      <p class="lead">Scegli il giorno e l'orario e invia la richiesta. L'organizzatore la conferma e ti contatta al numero che lasci. Ogni fascia va a una sola squadra.</p>
+
+      <div class="days" role="tablist" aria-label="Giorno"></div>
+      <div class="slots" aria-live="polite"></div>
+      <p class="legend"><span class="dot free"></span>Libera <span class="dot pending"></span>Richiesta in attesa <span class="dot taken"></span>Confermata <span class="dot past"></span>Chiusa</p>
+      <p class="demo-note" hidden>Modalità demo: le prenotazioni restano solo su questo dispositivo finché non colleghi il foglio Google (vedi LEGGIMI.md).</p>
+    </div>
+  </section>
+
+  <!-- ========================= CLASSIFICA ========================= -->
+  <section class="section section-felt" id="classifica">
+    <div class="wrap">
+      <p class="kicker">Chi è uscito vivo</p>
+      <h2>Classifica</h2>
+      <p class="lead">Vince chi trova l'uscita nel minor tempo. Aggiornata dopo ogni partita.</p>
+      <div class="podium" aria-live="polite"></div>
+      <ol class="board"></ol>
+      <p class="board-meta" id="boardMeta"></p>
+    </div>
+  </section>
+
+  <!-- ========================= INFO ========================= -->
+  <section class="section" id="info">
+    <div class="wrap">
+      <p class="kicker">Regole della casa</p>
+      <h2>Come funziona</h2>
+      <ol class="steps">
+        <li><b>Invia la richiesta</b><span>Scegli giorno e fascia qui sopra: lo staff ti conferma via WhatsApp o telefono. Squadre da <span class="js-min">2</span> a <span class="js-max">6</span> persone.</span></li>
+        <li><b>Presentati puntuale</b><span>Arriva qualche minuto prima del tuo turno: la partita parte all'orario della fascia.</span></li>
+        <li><b>Esci, se ci riesci</b><span>Enigmi, armadi chiusi, vecchi computer e un tavolo da poker. Il tempo è contato.</span></li>
+      </ol>
+
+      <div class="contacts">
+        <h3>Info e prenotazioni</h3>
+        <div class="contact-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <img src="assets/logo.png" alt="Associazione Giovani di Salemi – Next Gen" width="96" height="96">
+    <p>Associazione Giovani di Salemi · Next Gen<br>Escape Room · III Edizione</p>
+    <button class="staff-link" type="button">Area staff</button>
+  </footer>
+
+  <!-- ========================= DIALOG: prenotazione ========================= -->
+  <dialog class="dossier" id="bookDialog" aria-labelledby="bookTitle">
+    <form method="dialog" class="paper" id="bookForm" novalidate>
+      <button class="close" value="cancel" aria-label="Chiudi">×</button>
+      <p class="mono small">FASCICOLO N° <span class="js-fasc">—</span></p>
+      <h3 id="bookTitle">Richiesta d'ingresso</h3>
+      <p class="mono when-line"><span class="js-day"></span> · ore <span class="js-slot"></span></p>
+      <p class="contested" hidden>Per questa fascia c'è già una richiesta in attesa. Puoi inviare comunque la tua: sceglierà l'organizzatore.</p>
+      <label>Nome della squadra<input name="team" required maxlength="40" autocomplete="off" placeholder="Es. I Picciotti"></label>
+      <label>Referente (nome e cognome)<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Telefono<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="3xx xxx xxxx"></label>
+      <label>Numero di giocatori<select name="players" required></select></label>
+      <label>Note <small>(facoltativo)</small><textarea name="note" rows="2" maxlength="200"></textarea></label>
+      <label class="hp" aria-hidden="true">Lascia vuoto<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="privacy" required> Accetto che i miei dati siano usati solo per gestire questa prenotazione.</label>
+      <p class="form-error" role="alert"></p>
+      <button class="btn btn-primary wide" value="default" type="submit">Invia richiesta</button>
+    </form>
+    <div class="paper done" hidden>
+      <button class="close" type="button" aria-label="Chiudi">×</button>
+      <div class="done-stamp">In attesa</div>
+      <h3>Richiesta inviata.</h3>
+      <p class="mono done-text"></p>
+      <p class="done-info">Non è ancora una conferma: l'organizzatore la controlla e ti scrive su WhatsApp o ti chiama al numero indicato.</p>
+      <p class="done-info done-others" hidden>Per questa fascia ci sono altre richieste: se l'orario va a un'altra squadra ti proponiamo un'alternativa.</p>
+      <button class="btn btn-primary wide js-close" type="button">Perfetto</button>
+    </div>
+  </dialog>
+
+  <!-- ========================= DIALOG: staff ========================= -->
+  <dialog class="dossier" id="staffDialog" aria-labelledby="staffTitle">
+    <div class="paper">
+      <button class="close" type="button" aria-label="Chiudi">×</button>
+      <p class="mono small">RISERVATO</p>
+      <h3 id="staffTitle">Area staff</h3>
+      <form class="staff-login">
+        <label>PIN staff<input name="pin" type="password" inputmode="numeric" required autocomplete="current-password"></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn btn-primary wide" type="submit">Entra</button>
+      </form>
+      <div class="staff-area" hidden>
+        <div class="tabs"><button type="button" data-tab="list" class="on">Richieste<span class="js-pending-count"></span></button><button type="button" data-tab="score">Aggiungi tempo</button></div>
+        <form class="score-form" data-pane="score" hidden>
+          <label>Squadra<input name="team" required maxlength="40" list="teamList"></label>
+          <datalist id="teamList"></datalist>
+          <div class="row">
+            <label>Minuti<input name="min" type="number" min="0" max="180" required inputmode="numeric"></label>
+            <label>Secondi<input name="sec" type="number" min="0" max="59" required inputmode="numeric"></label>
+          </div>
+          <label>Indizi usati<input name="hints" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+          <label class="check"><input type="checkbox" name="failed"> Non sono usciti (tempo scaduto)</label>
+          <p class="form-error" role="alert"></p>
+          <button class="btn btn-primary wide" type="submit">Pubblica in classifica</button>
+        </form>
+        <div class="booking-list" data-pane="list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
