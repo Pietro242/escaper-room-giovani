@@ -8,8 +8,11 @@ window.ESCAPE_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbycrpYO-2j970aSMfP-YNw-NGgrbR64kytxVGDPhuh4K8EkEMC6_q3tHWjhvTBvCQeYCg/exec',
 
   // Giorni e fasce orarie (devono essere uguali a quelli in backend/Code.gs)
-  DAYS: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'],
-  SLOTS: ['15:00', '16:30', '18:00', '19:30', '21:00', '22:30'],
+  DAYS: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
+  // Fasce di tutti i giorni (ognuna dura 1 ora e mezza)
+  SLOTS: ['11:00', '15:00', '16:30', '18:00', '19:30', '21:00', '22:30'],
+  // Fasce in più solo per alcuni giorni
+  EXTRA_SLOTS: { '2026-12-31': ['09:30'] },
 
   // Giocatori per squadra
   MIN_PLAYERS: 2,

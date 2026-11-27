@@ -19,6 +19,7 @@
   const dayLabel = (d) => { const x = parseDay(d); return `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`; };
   const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   const pretty = (tel) => tel.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3');
+  const slotsFor = (d) => [...C.SLOTS, ...((C.EXTRA_SLOTS || {})[d] || [])].sort();
   const ranked = (rows) => [...rows].sort((a, b) =>
     (a.failed - b.failed) || (a.failed ? 0 : a.seconds - b.seconds) || (a.hints - b.hints));
 
@@ -121,14 +122,14 @@
   // ---------------------------------------------------------------- render: days
   function freeCount(day) {
     const now = new Date();
-    return C.SLOTS.filter((s) => (state.slots[day] || {})[s] !== 'taken' && slotDate(day, s) > now).length;
+    return slotsFor(day).filter((s) => (state.slots[day] || {})[s] !== 'taken' && slotDate(day, s) > now).length;
   }
 
   function renderDays() {
     const box = $('.days');
     if (!currentDay) {
       const now = new Date();
-      currentDay = C.DAYS.find((d) => freeCount(d) > 0 && slotDate(d, C.SLOTS.at(-1)) > now) || C.DAYS[0];
+      currentDay = C.DAYS.find((d) => freeCount(d) > 0 && slotDate(d, slotsFor(d).at(-1)) > now) || C.DAYS[0];
     }
     box.innerHTML = C.DAYS.map((d, i) => {
       const x = parseDay(d);
@@ -139,7 +140,7 @@
         <svg class="tl" viewBox="0 0 100 100" fill="currentColor">${pip}</svg>
         <span class="num">${x.getDate()}</span><span class="mon">${MONTHS[x.getMonth()].slice(0, 3).toUpperCase()}</span><span class="wd">${WEEKDAYS[x.getDay()].slice(0, 3)}</span>
         <svg class="br" viewBox="0 0 100 100" fill="currentColor">${pip}</svg>
-        <span class="left">${n === 0 ? 'completo' : n === 1 ? '1 disponibile' : `${n} disponibili`}</span>
+        <span class="left">${n === 0 ? 'completo' : n === 1 ? '1 fascia' : `${n} fasce`}</span>
       </button>`;
     }).join('');
     $$('.day', box).forEach((b) => b.addEventListener('click', () => { currentDay = b.dataset.day; renderDays(); renderSlots(); }));
@@ -149,7 +150,7 @@
   function renderSlots() {
     const now = new Date();
     const taken = state.slots[currentDay] || {};
-    $('.slots').innerHTML = C.SLOTS.map((s) => {
+    $('.slots').innerHTML = slotsFor(currentDay).map((s) => {
       const st = slotDate(currentDay, s) <= now ? 'past' : taken[s] === 'taken' ? 'taken' : taken[s] === 'pending' ? 'pending' : 'free';
       const label = { free: 'Libera', pending: 'Richiesta in attesa', taken: 'Confermata', past: 'Chiusa' }[st];
       const open = st === 'free' || st === 'pending';
@@ -278,7 +279,7 @@
     const waiting = staffBookings.filter((b) => b.status === 'In attesa').length;
     $('.js-pending-count').textContent = waiting ? ` (${waiting})` : '';
     list.innerHTML = C.DAYS.map((d) => {
-      const slots = C.SLOTS.map((s) => {
+      const slots = slotsFor(d).map((s) => {
         const reqs = staffBookings.filter((b) => b.day === d && b.slot === s)
           .sort((a, b) => (a.status === 'Rifiutata') - (b.status === 'Rifiutata') || String(a.created).localeCompare(String(b.created)));
         if (!reqs.length) return `<div class="slotgrp"><b>${s}</b><span class="none">nessuna richiesta</span></div>`;
