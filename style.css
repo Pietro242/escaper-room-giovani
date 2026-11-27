@@ -275,6 +275,7 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .paper input:focus, .paper select:focus, .paper textarea:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .paper .check { display: flex; gap: 10px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-size: 15px; }
 .paper .check input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--red); }
+.fixed-players { margin: 0 0 14px; padding: 10px 12px; border: 1px dashed #15110d55; font-size: 16px; letter-spacing: 1px; }
 .paper .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .paper .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .paper .btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }

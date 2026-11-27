@@ -223,7 +223,7 @@
     try {
       const res = await apiPost({
         action: 'book', day: pending.day, slot: pending.slot,
-        team: f.team.value.trim(), name: f.name.value.trim(), phone, players: Number(f.players.value),
+        team: f.team.value.trim(), name: f.name.value.trim(), phone, players: C.PLAYERS,
         note: f.note.value.trim(), website: f.website.value,
       });
       if (!res.ok) {
@@ -233,7 +233,7 @@
       }
       f.hidden = true;
       const done = $('.done', bookDlg);
-      $('.done-text', done).innerHTML = `Squadra <b>${esc(f.team.value.trim())}</b><br>${esc(dayLabel(pending.day))} · ore ${pending.slot}<br>${f.players.value} giocatori · codice ${esc(res.code || '')}`;
+      $('.done-text', done).innerHTML = `Squadra <b>${esc(f.team.value.trim())}</b><br>${esc(dayLabel(pending.day))} · ore ${pending.slot}<br>${C.PLAYERS} giocatori · codice ${esc(res.code || '')}`;
       $('.done-others', done).hidden = !res.others;
       done.hidden = false;
       const day = (state.slots[pending.day] ||= {});
@@ -369,16 +369,13 @@
   // ---------------------------------------------------------------- static bits
   function renderStatic() {
     $$('.js-luogo').forEach((el) => { el.textContent = C.LUOGO; });
-    $$('.js-min').forEach((el) => { el.textContent = C.MIN_PLAYERS; });
-    $$('.js-max').forEach((el) => { el.textContent = C.MAX_PLAYERS; });
-    const sel = bookForm.players;
-    for (let n = C.MIN_PLAYERS; n <= C.MAX_PLAYERS; n++) sel.add(new Option(`${n} giocatori`, n));
+    $$('.js-players').forEach((el) => { el.textContent = C.PLAYERS; });
     const wa = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4L9.5 7.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
     const ph = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.2 1z"/></svg>';
     $('.contact-list').innerHTML = C.CONTATTI.map((c) => `
       <div class="contact"><div><div class="who">${esc(c.nome)}</div><a class="num" href="tel:+39${esc(c.telefono)}">${esc(pretty(c.telefono))}</a></div>
         <div class="acts"><a href="tel:+39${esc(c.telefono)}" aria-label="Chiama ${esc(c.nome)}">${ph}</a>
-        <a href="https://wa.me/39${esc(c.telefono)}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(c.nome)}">${wa}</a></div></div>`).join('');
+        <a href="https://wa.me/39${esc(c.telefono)}?text=${encodeURIComponent(`Ciao ${c.nome}! Vorrei informazioni sull'Escape Room #NESCIDICCADINTRASITAFIRI (27–31 dicembre). Siamo una squadra da ${C.PLAYERS} e ci interesserebbe prenotare.`)}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(c.nome)}">${wa}</a></div></div>`).join('');
     if (DEMO) $('.demo-note').hidden = false;
   }
 

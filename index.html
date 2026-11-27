@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <!-- shared SVG symbols -->
@@ -139,7 +139,7 @@
       <p class="kicker">Regole della casa</p>
       <h2>Come funziona</h2>
       <ol class="steps">
-        <li><b>Invia la richiesta</b><span>Scegli giorno e fascia qui sopra: lo staff ti conferma via WhatsApp o telefono. Squadre da <span class="js-min">2</span> a <span class="js-max">6</span> persone.</span></li>
+        <li><b>Invia la richiesta</b><span>Scegli giorno e fascia qui sopra: lo staff ti conferma via WhatsApp o telefono. Ogni squadra è di <span class="js-players">5</span> giocatori.</span></li>
         <li><b>Presentati puntuale</b><span>Arriva qualche minuto prima del tuo turno: la partita parte all'orario della fascia.</span></li>
         <li><b>Esci, se ci riesci</b><span>Enigmi, armadi chiusi, vecchi computer e un tavolo da poker. Il tempo è contato.</span></li>
       </ol>
@@ -168,7 +168,7 @@
       <label>Nome della squadra<input name="team" required maxlength="40" autocomplete="off" placeholder="Es. I Picciotti"></label>
       <label>Referente (nome e cognome)<input name="name" required maxlength="60" autocomplete="name"></label>
       <label>Telefono<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="3xx xxx xxxx"></label>
-      <label>Numero di giocatori<select name="players" required></select></label>
+      <p class="fixed-players">Squadra da <b><span class="js-players">5</span> giocatori</b> (numero fisso)</p>
       <label>Note <small>(facoltativo)</small><textarea name="note" rows="2" maxlength="200"></textarea></label>
       <label class="hp" aria-hidden="true">Lascia vuoto<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="check"><input type="checkbox" name="privacy" required> Accetto che i miei dati siano usati solo per gestire questa prenotazione.</label>
@@ -216,7 +216,7 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="config.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

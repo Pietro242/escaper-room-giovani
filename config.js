@@ -14,9 +14,8 @@ window.ESCAPE_CONFIG = {
   // Giorni con fasce diverse dal solito: per questi valgono SOLO le fasce indicate
   DAY_SLOTS: { '2026-12-31': ['09:30', '11:00'] },
 
-  // Giocatori per squadra
-  MIN_PLAYERS: 2,
-  MAX_PLAYERS: 6,
+  // Giocatori per squadra (numero fisso)
+  PLAYERS: 5,
 
   LUOGO: 'Salemi (TP)',
 
