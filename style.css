@@ -193,6 +193,10 @@ h3 { font-size: clamp(28px, 4.5vw, 40px); }
 .legend { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 22px 0 0; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: -10px; }
 .dot.free { background: var(--amber); } .dot.pending { background: #e9a23b; outline: 2px dashed #e9a23b; outline-offset: 1px; } .dot.taken { background: #c9544e; } .dot.past { background: #f1e3c244; }
+.sync { margin-left: auto; font-size: 13px; letter-spacing: 2px; color: var(--muted); opacity: 0; transition: opacity .3s; }
+.sync.on { opacity: 1; }
+.sync.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; border: 1.5px solid var(--amber); border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .demo-note { margin-top: 18px; padding: 10px 14px; border-left: 3px solid var(--amber); background: #ffc46b12; font-size: 15px; color: var(--muted); }
 
 /* ---------- leaderboard ---------- */

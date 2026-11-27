@@ -91,16 +91,31 @@
     return { ok: false, error: 'azione' };
   }
 
-  async function refresh() {
-    try {
-      state = await apiGet();
-    } catch (e) {
-      $('.slots').innerHTML = `<p class="demo-note">Non riesco a caricare le fasce. Riprova tra poco o contatta lo staff.</p>`;
-      return;
-    }
-    renderDays();
-    renderSlots();
-    renderBoard();
+  // Ultimo stato visto, salvato nel browser: al ritorno sul sito le fasce compaiono subito
+  // e poi si aggiornano appena il foglio Google risponde (1-2 secondi).
+  const CACHE_KEY = 'escape-state-v1';
+  const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; } };
+  const writeCache = (st) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(st)); } catch { /* storage disabled */ } };
+
+  function renderAll() { renderDays(); renderSlots(); renderBoard(); }
+
+  let inflight = null;
+  function refresh() {
+    if (inflight) return inflight;
+    $('.sync').classList.add('on');
+    $('.sync').textContent = 'aggiorno';
+    inflight = apiGet().then((st) => {
+      state = st;
+      if (!DEMO) writeCache(st);
+      renderAll();
+    }).catch(() => {
+      if (!state.updated) $('.slots').innerHTML = `<p class="demo-note">Non riesco a caricare le fasce. Riprova tra poco o contatta lo staff.</p>`;
+    }).finally(() => {
+      inflight = null;
+      $('.sync').classList.remove('on');
+      $('.sync').textContent = '';
+    });
+    return inflight;
   }
 
   // ---------------------------------------------------------------- render: days
@@ -220,6 +235,9 @@
       $('.done-text', done).innerHTML = `Squadra <b>${esc(f.team.value.trim())}</b><br>${esc(dayLabel(pending.day))} · ore ${pending.slot}<br>${f.players.value} giocatori · codice ${esc(res.code || '')}`;
       $('.done-others', done).hidden = !res.others;
       done.hidden = false;
+      const day = (state.slots[pending.day] ||= {});
+      if (day[pending.slot] !== 'taken') day[pending.slot] = 'pending';
+      renderAll();
       refresh();
     } catch {
       err.textContent = 'Connessione assente. Riprova tra un attimo.';
@@ -364,7 +382,9 @@
   }
 
   renderStatic();
-  $('.slots').innerHTML = C.SLOTS.map(() => '<div class="slot loading"><span class="time">00:00</span><span class="state">carico</span></div>').join('');
+  const cached = DEMO ? null : readCache();
+  if (cached && cached.slots) { state = cached; renderAll(); }
+  else $('.slots').innerHTML = C.SLOTS.map(() => '<div class="slot loading"><span class="time">00:00</span><span class="state">carico</span></div>').join('');
   refresh();
   setInterval(() => { if (!document.hidden && !bookDlg.open) refresh(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

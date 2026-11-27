@@ -11,10 +11,12 @@
   <meta property="og:image" content="assets/locandina.jpg">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <!-- shared SVG symbols -->
@@ -114,7 +116,7 @@
 
       <div class="days" role="tablist" aria-label="Giorno"></div>
       <div class="slots" aria-live="polite"></div>
-      <p class="legend"><span class="dot free"></span>Libera <span class="dot pending"></span>Richiesta in attesa <span class="dot taken"></span>Confermata <span class="dot past"></span>Chiusa</p>
+      <p class="legend"><span class="dot free"></span>Libera <span class="dot pending"></span>Richiesta in attesa <span class="dot taken"></span>Confermata <span class="dot past"></span>Chiusa <span class="sync" aria-live="polite"></span></p>
       <p class="demo-note" hidden>Modalità demo: le prenotazioni restano solo su questo dispositivo finché non colleghi il foglio Google (vedi LEGGIMI.md).</p>
     </div>
   </section>
@@ -214,7 +216,7 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
