@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <!-- shared SVG symbols -->
@@ -168,7 +168,11 @@
       <label>Nome della squadra<input name="team" required maxlength="40" autocomplete="off" placeholder="Es. I Picciotti"></label>
       <label>Referente (nome e cognome)<input name="name" required maxlength="60" autocomplete="name"></label>
       <label>Telefono<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="3xx xxx xxxx"></label>
-      <p class="fixed-players">Squadra da <b><span class="js-players">5</span> giocatori</b> (numero fisso)</p>
+      <fieldset class="players-set">
+        <legend>Squadra da <b><span class="js-players">5</span> giocatori</b> (numero fisso)</legend>
+        <p class="players-hint">1. il referente indicato sopra · scrivi gli altri:</p>
+        <div class="players-list"></div>
+      </fieldset>
       <label>Note <small>(facoltativo)</small><textarea name="note" rows="2" maxlength="200"></textarea></label>
       <label class="hp" aria-hidden="true">Lascia vuoto<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="check"><input type="checkbox" name="privacy" required> Accetto che i miei dati siano usati solo per gestire questa prenotazione.</label>
@@ -216,7 +220,7 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="config.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

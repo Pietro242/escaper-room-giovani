@@ -275,7 +275,13 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .paper input:focus, .paper select:focus, .paper textarea:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .paper .check { display: flex; gap: 10px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-size: 15px; }
 .paper .check input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--red); }
-.fixed-players { margin: 0 0 14px; padding: 10px 12px; border: 1px dashed #15110d55; font-size: 16px; letter-spacing: 1px; }
+.players-set { margin: 0 0 14px; padding: 10px 12px 2px; border: 1px dashed #15110d55; border-radius: 2px; }
+.players-set legend { padding: 0 6px; font-size: 15px; letter-spacing: 1px; }
+.players-hint { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; opacity: .7; }
+.players-list label { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 6px; margin-bottom: 8px; }
+.players-list label span { font-family: var(--serif); font-size: 18px; }
+.players-list input { margin-top: 0; }
+.req-players { display: block; margin-top: 4px; color: #15110dbb; }
 .paper .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .paper .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .paper .btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
