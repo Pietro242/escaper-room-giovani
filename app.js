@@ -19,7 +19,7 @@
   const dayLabel = (d) => { const x = parseDay(d); return `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`; };
   const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   const pretty = (tel) => tel.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3');
-  const slotsFor = (d) => [...C.SLOTS, ...((C.EXTRA_SLOTS || {})[d] || [])].sort();
+  const slotsFor = (d) => [...((C.DAY_SLOTS || {})[d] || C.SLOTS)].sort();
   const ranked = (rows) => [...rows].sort((a, b) =>
     (a.failed - b.failed) || (a.failed ? 0 : a.seconds - b.seconds) || (a.hints - b.hints));
 

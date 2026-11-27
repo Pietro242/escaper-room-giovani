@@ -11,8 +11,8 @@ window.ESCAPE_CONFIG = {
   DAYS: ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'],
   // Fasce di tutti i giorni (ognuna dura 1 ora e mezza)
   SLOTS: ['11:00', '15:00', '16:30', '18:00', '19:30', '21:00', '22:30'],
-  // Fasce in più solo per alcuni giorni
-  EXTRA_SLOTS: { '2026-12-31': ['09:30'] },
+  // Giorni con fasce diverse dal solito: per questi valgono SOLO le fasce indicate
+  DAY_SLOTS: { '2026-12-31': ['09:30', '11:00'] },
 
   // Giocatori per squadra
   MIN_PLAYERS: 2,
