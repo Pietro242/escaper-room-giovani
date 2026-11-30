@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <!-- shared SVG symbols -->
@@ -112,11 +112,11 @@
     <div class="wrap">
       <p class="kicker">Il tavolo è aperto</p>
       <h2>Prenota la tua fascia</h2>
-      <p class="lead">Scegli il giorno e l'orario e invia la richiesta. L'organizzatore la conferma e ti contatta al numero che lasci. Ogni fascia va a una sola squadra.</p>
+      <p class="lead">Scegli il giorno e l'orario e invia la richiesta. Ogni fascia accetta una sola squadra: appena la chiedi diventa occupata, poi l'organizzatore la conferma e ti contatta al numero che lasci.</p>
 
       <div class="days" role="tablist" aria-label="Giorno"></div>
       <div class="slots" aria-live="polite"></div>
-      <p class="legend"><span class="dot free"></span>Libera <span class="dot pending"></span>Richiesta in attesa <span class="dot taken"></span>Confermata <span class="dot past"></span>Chiusa <span class="sync" aria-live="polite"></span></p>
+      <p class="legend"><span class="dot free"></span>Libera <span class="dot taken"></span>Occupata <span class="dot cancelled"></span>Annullata <span class="dot past"></span>Chiusa <span class="sync" aria-live="polite"></span></p>
       <p class="demo-note" hidden>Modalità demo: le prenotazioni restano solo su questo dispositivo finché non colleghi il foglio Google (vedi LEGGIMI.md).</p>
     </div>
   </section>
@@ -164,7 +164,6 @@
       <p class="mono small">FASCICOLO N° <span class="js-fasc">—</span></p>
       <h3 id="bookTitle">Richiesta d'ingresso</h3>
       <p class="mono when-line"><span class="js-day"></span> · ore <span class="js-slot"></span></p>
-      <p class="contested" hidden>Per questa fascia c'è già una richiesta in attesa. Puoi inviare comunque la tua: sceglierà l'organizzatore.</p>
       <label>Nome della squadra<input name="team" required maxlength="40" autocomplete="off" placeholder="Es. I Picciotti"></label>
       <label>Referente (nome e cognome)<input name="name" required maxlength="60" autocomplete="name"></label>
       <label>Telefono<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="3xx xxx xxxx"></label>
@@ -185,7 +184,6 @@
       <h3>Richiesta inviata.</h3>
       <p class="mono done-text"></p>
       <p class="done-info">Non è ancora una conferma: l'organizzatore la controlla e ti scrive su WhatsApp o ti chiama al numero indicato.</p>
-      <p class="done-info done-others" hidden>Per questa fascia ci sono altre richieste: se l'orario va a un'altra squadra ti proponiamo un'alternativa.</p>
       <button class="btn btn-primary wide js-close" type="button">Perfetto</button>
     </div>
   </dialog>
@@ -220,7 +218,7 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="config.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

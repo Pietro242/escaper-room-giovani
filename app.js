@@ -29,21 +29,19 @@
     save(d) { try { localStorage.setItem('escape-demo', JSON.stringify(d)); } catch { /* storage disabled */ } },
   };
 
-  function publicSlots(bookings) {
+  const isActive = (b) => b.status === 'In attesa' || b.status === 'Confermata';
+
+  function publicSlots(bookings, cancelled = []) {
     const slots = {};
-    bookings.forEach((b) => {
-      if (b.status === 'Rifiutata') return;
-      const d = (slots[b.day] ||= {});
-      if (b.status === 'Confermata') d[b.slot] = 'taken';
-      else if (d[b.slot] !== 'taken') d[b.slot] = 'pending';
-    });
+    bookings.forEach((b) => { if (isActive(b)) (slots[b.day] ||= {})[b.slot] = 'taken'; });
+    cancelled.forEach((c) => { (slots[c.day] ||= {})[c.slot] = 'cancelled'; });
     return slots;
   }
 
   async function apiGet() {
     if (DEMO) {
       const d = demoStore.load();
-      return { slots: publicSlots(d.bookings), leaderboard: d.scores, updated: new Date().toISOString() };
+      return { slots: publicSlots(d.bookings, d.cancelled || []), leaderboard: d.scores, updated: new Date().toISOString() };
     }
     const r = await fetch(`${C.API_URL}?action=state&t=${Date.now()}`);
     if (!r.ok) throw new Error('rete');
@@ -60,29 +58,39 @@
 
   function demoPost(b) {
     const d = demoStore.load();
+    d.cancelled ||= [];
+    const isOff = (day, slot) => d.cancelled.some((c) => c.day === day && c.slot === slot);
     if (b.action === 'book') {
+      if (isOff(b.day, b.slot)) return { ok: false, error: 'cancelled', message: 'Questa fascia è stata annullata.' };
       const same = d.bookings.filter((x) => x.day === b.day && x.slot === b.slot);
-      if (same.some((x) => x.status === 'Confermata')) return { ok: false, error: 'taken' };
-      if (same.some((x) => x.status === 'In attesa' && x.phone === b.phone)) return { ok: false, error: 'dup', message: 'Hai già una richiesta in attesa per questa fascia.' };
+      if (same.some(isActive)) return { ok: false, error: 'taken' };
       const code = `${b.day.slice(8)}-${b.slot.replace(':', '')}-${same.length + 1}`;
-      const others = same.filter((x) => x.status === 'In attesa').length;
       d.bookings.push({ ...b, code, status: 'In attesa', created: new Date().toISOString() });
       demoStore.save(d);
-      return { ok: true, code, others };
+      return { ok: true, code };
     }
     if (b.pin !== '0000') return { ok: false, error: 'pin' };
-    if (b.action === 'staff') return { ok: true, bookings: d.bookings };
+    if (b.action === 'staff') return { ok: true, bookings: d.bookings, cancelled: d.cancelled };
     if (b.action === 'decide') {
       const t = d.bookings.find((x) => x.code === b.code);
       if (!t) return { ok: false, error: 'notfound', message: 'Richiesta non trovata.' };
-      if (b.decision === 'confirm') {
-        const clash = d.bookings.find((x) => x.day === t.day && x.slot === t.slot && x.status === 'Confermata' && x !== t);
-        if (clash) return { ok: false, error: 'already', message: `Fascia già assegnata a ${clash.team}. Rifiuta prima quella.` };
-        t.status = 'Confermata';
-        d.bookings.forEach((x) => { if (x.day === t.day && x.slot === t.slot && x !== t && x.status === 'In attesa') x.status = 'Rifiutata'; });
-      } else t.status = b.decision === 'reject' ? 'Rifiutata' : 'In attesa';
+      if (b.decision === 'reject') t.status = 'Rifiutata';
+      else {
+        const clash = d.bookings.find((x) => x.day === t.day && x.slot === t.slot && x !== t && isActive(x));
+        if (clash) return { ok: false, error: 'already', message: `La fascia è già di ${clash.team}. Rifiuta prima quella richiesta.` };
+        if (isOff(t.day, t.slot)) return { ok: false, error: 'cancelled', message: 'La fascia è annullata: riaprila prima.' };
+        t.status = b.decision === 'confirm' ? 'Confermata' : 'In attesa';
+      }
       demoStore.save(d);
-      return { ok: true, bookings: d.bookings };
+      return { ok: true, bookings: d.bookings, cancelled: d.cancelled };
+    }
+    if (b.action === 'slot') {
+      if (b.cancel) {
+        if (!isOff(b.day, b.slot)) d.cancelled.push({ day: b.day, slot: b.slot });
+        d.bookings.forEach((x) => { if (x.day === b.day && x.slot === b.slot && isActive(x)) x.status = 'Rifiutata'; });
+      } else d.cancelled = d.cancelled.filter((c) => !(c.day === b.day && c.slot === b.slot));
+      demoStore.save(d);
+      return { ok: true, bookings: d.bookings, cancelled: d.cancelled };
     }
     if (b.action === 'score') {
       d.scores.push({ team: b.team, seconds: b.seconds, hints: b.hints, failed: b.failed, day: new Date().toISOString().slice(0, 10) });
@@ -122,7 +130,7 @@
   // ---------------------------------------------------------------- render: days
   function freeCount(day) {
     const now = new Date();
-    return slotsFor(day).filter((s) => (state.slots[day] || {})[s] !== 'taken' && slotDate(day, s) > now).length;
+    return slotsFor(day).filter((s) => !(state.slots[day] || {})[s] && slotDate(day, s) > now).length;
   }
 
   function renderDays() {
@@ -151,13 +159,13 @@
     const now = new Date();
     const taken = state.slots[currentDay] || {};
     $('.slots').innerHTML = slotsFor(currentDay).map((s) => {
-      const st = slotDate(currentDay, s) <= now ? 'past' : taken[s] === 'taken' ? 'taken' : taken[s] === 'pending' ? 'pending' : 'free';
-      const label = { free: 'Libera', pending: 'Richiesta in attesa', taken: 'Confermata', past: 'Chiusa' }[st];
-      const open = st === 'free' || st === 'pending';
+      const st = slotDate(currentDay, s) <= now ? 'past' : taken[s] === 'cancelled' ? 'cancelled' : taken[s] ? 'taken' : 'free';
+      const label = { free: 'Libera', taken: 'Occupata', cancelled: 'Annullata', past: 'Chiusa' }[st];
+      const open = st === 'free';
       return `<button class="slot ${st}${open ? ' open' : ''}" data-slot="${s}" ${open ? '' : 'aria-disabled="true"'} aria-label="Ore ${s}, ${label}">
         <span class="time">${s}</span><span class="state">${label}</span></button>`;
     }).join('');
-    $$('.slot.open').forEach((b) => b.addEventListener('click', () => openBooking(currentDay, b.dataset.slot, b.classList.contains('pending'))));
+    $$('.slot.open').forEach((b) => b.addEventListener('click', () => openBooking(currentDay, b.dataset.slot)));
   }
 
   // ---------------------------------------------------------------- render: leaderboard
@@ -196,9 +204,8 @@
   const bookForm = $('#bookForm');
   let pending = null;
 
-  function openBooking(day, slot, contested) {
+  function openBooking(day, slot) {
     pending = { day, slot };
-    $('.contested', bookForm).hidden = !contested;
     bookForm.reset();
     bookForm.hidden = false;
     $('.done', bookDlg).hidden = true;
@@ -229,17 +236,15 @@
         note: f.note.value.trim(), website: f.website.value,
       });
       if (!res.ok) {
-        err.textContent = res.error === 'taken' ? 'Questa fascia è stata appena assegnata. Scegline un\'altra.' : (res.message || 'Richiesta non riuscita. Riprova o contatta lo staff.');
-        if (res.error === 'taken') refresh();
+        err.textContent = res.error === 'taken' ? 'Un\'altra squadra ha appena chiesto questa fascia. Scegline un\'altra.' : (res.message || 'Richiesta non riuscita. Riprova o contatta lo staff.');
+        if (res.error === 'taken' || res.error === 'cancelled') refresh();
         return;
       }
       f.hidden = true;
       const done = $('.done', bookDlg);
       $('.done-text', done).innerHTML = `Squadra <b>${esc(f.team.value.trim())}</b><br>${esc(dayLabel(pending.day))} · ore ${pending.slot}<br>${C.PLAYERS} giocatori · codice ${esc(res.code || '')}`;
-      $('.done-others', done).hidden = !res.others;
       done.hidden = false;
-      const day = (state.slots[pending.day] ||= {});
-      if (day[pending.slot] !== 'taken') day[pending.slot] = 'pending';
+      (state.slots[pending.day] ||= {})[pending.slot] = 'taken';
       renderAll();
       refresh();
     } catch {
@@ -268,11 +273,12 @@
 
   const STATUS_CLS = { 'In attesa': 'wait', Confermata: 'ok', Rifiutata: 'no' };
   let staffBookings = [];
+  let staffCancelled = [];
 
   function waText(b) {
     const when = `${dayLabel(b.day)} alle ${b.slot}`;
     if (b.status === 'Confermata') return `Ciao ${b.name}! La prenotazione della squadra "${b.team}" per l'Escape Room è CONFERMATA: ${when}. Vi aspettiamo qualche minuto prima. #NESCIDICCADINTRASITAFIRI`;
-    if (b.status === 'Rifiutata') return `Ciao ${b.name}, purtroppo la fascia di ${when} per l'Escape Room è già stata assegnata a un'altra squadra. Vuoi scegliere un altro orario? Rispondi a questo messaggio.`;
+    if (b.status === 'Rifiutata') return `Ciao ${b.name}, purtroppo non possiamo confermare la fascia di ${when} per l'Escape Room. Vuoi scegliere un altro orario? Rispondi a questo messaggio.`;
     return `Ciao ${b.name}, abbiamo ricevuto la richiesta della squadra "${b.team}" per l'Escape Room (${when}).`;
   }
 
@@ -283,16 +289,22 @@
     list.innerHTML = C.DAYS.map((d) => {
       const slots = slotsFor(d).map((s) => {
         const reqs = staffBookings.filter((b) => b.day === d && b.slot === s)
-          .sort((a, b) => (a.status === 'Rifiutata') - (b.status === 'Rifiutata') || String(a.created).localeCompare(String(b.created)));
-        if (!reqs.length) return `<div class="slotgrp"><b>${s}</b><span class="none">nessuna richiesta</span></div>`;
-        const contested = reqs.filter((b) => b.status === 'In attesa').length > 1;
-        return `<div class="slotgrp${contested ? ' contested' : ''}"><b>${s}</b><div>${contested ? '<p class="warn">Più richieste: scegline una</p>' : ''}${reqs.map((b) => {
+          .sort((a, b) => isActive(b) - isActive(a) || String(b.created).localeCompare(String(a.created)));
+        const off = staffCancelled.some((c) => c.day === d && c.slot === s);
+        const hasActive = reqs.some(isActive);
+        const slotBtn = off
+          ? `<button type="button" class="act ghost slot-btn" data-day="${d}" data-slot="${s}" data-cancel="0">Riapri fascia</button>`
+          : `<button type="button" class="act no slot-btn" data-day="${d}" data-slot="${s}" data-cancel="1">Annulla fascia</button>`;
+        const head = `<div class="slot-head">${off ? '<span class="badge off">Fascia annullata</span>' : hasActive ? '' : '<span class="none">libera</span>'}${slotBtn}</div>`;
+        return `<div class="slotgrp${off ? ' cancelled' : ''}"><b>${s}</b><div>${head}${reqs.map((b) => {
           const tel = String(b.phone).replace(/\D/g, '');
           return `<div class="req ${STATUS_CLS[b.status] || 'wait'}">
             <div class="req-head"><span class="team">${esc(b.team)}</span><span class="badge">${esc(b.status)}</span></div>
             <div class="req-body">${esc(b.name)} · ${esc(b.players)} pers. · <a href="tel:+39${esc(tel)}">${esc(pretty(tel))}</a>${b.participants && b.participants.length ? `<span class="req-players">Con: ${esc([].concat(b.participants).join(', '))}</span>` : ''}${b.note ? `<br><i>${esc(b.note)}</i>` : ''}</div>
             <div class="req-acts">
-              ${b.status === 'In attesa' ? `<button type="button" class="act ok" data-code="${esc(b.code)}" data-d="confirm">Conferma</button><button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Rifiuta</button>` : `<button type="button" class="act ghost" data-code="${esc(b.code)}" data-d="reset">Rimetti in attesa</button>`}
+              ${b.status === 'In attesa' ? `<button type="button" class="act ok" data-code="${esc(b.code)}" data-d="confirm">Conferma</button><button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Rifiuta</button>`
+                : b.status === 'Confermata' ? `<button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Annulla prenotazione</button>`
+                : (hasActive || off) ? '' : `<button type="button" class="act ghost" data-code="${esc(b.code)}" data-d="reset">Rimetti in attesa</button>`}
               <a class="act wa" href="https://wa.me/39${esc(tel)}?text=${encodeURIComponent(waText(b))}" target="_blank" rel="noopener">WhatsApp</a>
             </div></div>`;
         }).join('')}</div></div>`;
@@ -300,30 +312,49 @@
       return `<p class="bday">${esc(dayLabel(d))}</p>${slots}`;
     }).join('');
     $$('.act[data-d]', list).forEach((btn) => btn.addEventListener('click', () => decide(btn)));
+    $$('.slot-btn', list).forEach((btn) => btn.addEventListener('click', () => toggleSlot(btn)));
     $('#teamList').innerHTML = [...new Set(staffBookings.filter((b) => b.status === 'Confermata').map((b) => b.team))].map((t) => `<option value="${esc(t)}">`).join('');
   }
 
   async function decide(btn) {
     const d = btn.dataset.d;
     const b = staffBookings.find((x) => x.code === btn.dataset.code);
-    if (d === 'confirm') {
-      const rivals = staffBookings.filter((x) => x.day === b.day && x.slot === b.slot && x.code !== b.code && x.status === 'In attesa').length;
-      if (rivals && !confirm(`Confermi "${b.team}"? Le altre ${rivals} richieste per questa fascia verranno rifiutate.`)) return;
-    }
+    if (d === 'reject' && b.status === 'Confermata' && !confirm(`Annullare la prenotazione confermata di "${b.team}"? La fascia torna libera.`)) return;
     $$('.act[data-d]').forEach((x) => { x.disabled = true; });
     try {
       const res = await apiPost({ action: 'decide', pin: staffPin, code: b.code, decision: d });
       if (!res.ok) { alert(res.message || 'Operazione non riuscita.'); return loadBookings(); }
       staffBookings = res.bookings;
+      if (res.cancelled) staffCancelled = res.cancelled;
       renderRequests();
       refresh();
     } catch { alert('Connessione assente.'); } finally { $$('.act[data-d]').forEach((x) => { x.disabled = false; }); }
+  }
+
+  async function toggleSlot(btn) {
+    const { day, slot } = btn.dataset;
+    const cancel = btn.dataset.cancel === '1';
+    const team = staffBookings.find((x) => x.day === day && x.slot === slot && isActive(x));
+    const msg = cancel
+      ? `Annullare la fascia di ${dayLabel(day)} ore ${slot}?${team ? ` La richiesta di "${team.team}" verrà rifiutata: avvisatela con il pulsante WhatsApp.` : ''} Nessuno potrà prenotarla finché non la riapri.`
+      : `Riaprire la fascia di ${dayLabel(day)} ore ${slot}? Tornerà prenotabile sul sito.`;
+    if (!confirm(msg)) return;
+    $$('.slot-btn, .act[data-d]').forEach((x) => { x.disabled = true; });
+    try {
+      const res = await apiPost({ action: 'slot', pin: staffPin, day, slot, cancel });
+      if (!res.ok) { alert(res.message || 'Operazione non riuscita.'); return loadBookings(); }
+      staffBookings = res.bookings;
+      staffCancelled = res.cancelled || [];
+      renderRequests();
+      refresh();
+    } catch { alert('Connessione assente.'); } finally { $$('.slot-btn, .act[data-d]').forEach((x) => { x.disabled = false; }); }
   }
 
   async function loadBookings() {
     const res = await apiPost({ action: 'staff', pin: staffPin });
     if (!res.ok) return res;
     staffBookings = res.bookings;
+    staffCancelled = res.cancelled || [];
     renderRequests();
     return res;
   }

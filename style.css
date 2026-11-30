@@ -179,20 +179,23 @@ h3 { font-size: clamp(28px, 4.5vw, 40px); }
 .slot.open:hover::after { opacity: 1; }
 .slot.taken, .slot.past { cursor: not-allowed; color: #f1e3c266; }
 .slot.taken .state { color: #c9544e; }
+.slot.cancelled { cursor: not-allowed; color: #f1e3c255; border-style: dashed; }
+.slot.cancelled .state { color: #f1e3c277; }
+.slot.cancelled .time { text-decoration: line-through; text-decoration-thickness: 2px; }
 .slot.pending { border-style: dashed; border-color: #ffc46b55; }
 .slot.pending .state { color: #e9a23b; }
 .slot.pending::before { content: ''; position: absolute; right: 16px; top: 16px; width: 9px; height: 9px; border-radius: 50%; background: #e9a23b; box-shadow: 0 0 0 0 #e9a23b88; animation: ping 1.8s ease-out infinite; }
 @keyframes ping { to { box-shadow: 0 0 0 12px #e9a23b00; } }
 .slot.past .state { color: #f1e3c255; }
 .slot.taken::before {
-  content: 'CONFERMATA'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%) rotate(-12deg);
+  content: 'OCCUPATA'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%) rotate(-12deg);
   font-weight: 800; font-size: 22px; letter-spacing: 4px; color: var(--stamp); border: 3px solid var(--stamp); padding: 2px 10px; border-radius: 4px; opacity: .55;
 }
 .slot.loading { pointer-events: none; }
 .slot.loading .time, .slot.loading .state { color: transparent; background: #ffffff10; border-radius: 3px; }
 .legend { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 22px 0 0; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: -10px; }
-.dot.free { background: var(--amber); } .dot.pending { background: #e9a23b; outline: 2px dashed #e9a23b; outline-offset: 1px; } .dot.taken { background: #c9544e; } .dot.past { background: #f1e3c244; }
+.dot.free { background: var(--amber); } .dot.cancelled { background: transparent; border: 2px solid #f1e3c288; } .dot.taken { background: #c9544e; } .dot.past { background: #f1e3c244; }
 .sync { margin-left: auto; font-size: 13px; letter-spacing: 2px; color: var(--muted); opacity: 0; transition: opacity .3s; }
 .sync.on { opacity: 1; }
 .sync.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; border: 1.5px solid var(--amber); border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: 0; }
@@ -305,6 +308,10 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .slotgrp { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #15110d33; }
 .slotgrp > b { font-family: var(--cond); font-size: 19px; padding-top: 2px; }
 .slotgrp .none { font-family: var(--mono); font-size: 13px; color: #15110d66; padding-top: 4px; }
+.slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.slot-head .act { min-height: 34px; padding: 4px 10px; font-size: 12px; margin-left: auto; }
+.badge.off { background: #15110d22; color: #15110d; }
+.slotgrp.cancelled > b { text-decoration: line-through; opacity: .6; }
 .slotgrp .warn { margin: 0 0 6px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: #b36b00; }
 .req { padding: 10px 12px; margin-bottom: 8px; border: 1px solid #15110d26; border-left-width: 4px; border-radius: 3px; background: #fffaf0; }
 .req.wait { border-left-color: #e9a23b; } .req.ok { border-left-color: #2f6b46; background: #eef5ee; } .req.no { border-left-color: #9d1d1a; opacity: .62; }
