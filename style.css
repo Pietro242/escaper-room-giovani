@@ -301,8 +301,8 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .done-info { font-size: 16px; margin: 0 0 10px; }
 .done-others { color: var(--red); font-weight: 700; }
 .contested { margin: -8px 0 16px; padding: 8px 12px; background: #e9a23b22; border-left: 3px solid #e9a23b; font-size: 15px; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 18px; border-bottom: 2px solid var(--ink); }
-.tabs button { background: none; border: 0; padding: 10px; font: 700 15px var(--cond); letter-spacing: 3px; text-transform: uppercase; cursor: pointer; color: #15110d88; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 18px; border-bottom: 2px solid var(--ink); }
+.tabs button { background: none; border: 0; padding: 10px 4px; font: 700 14px var(--cond); letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; color: #15110d88; }
 .tabs button.on { color: var(--ink); background: #15110d10; }
 .booking-list .bday { margin: 18px 0 6px; font-family: var(--serif); font-size: 24px; }
 .slotgrp { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #15110d33; }
@@ -327,6 +327,11 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .act.no { border-color: var(--red); color: var(--red); }
 .act.ghost { border-color: #15110d55; color: #15110d99; }
 .act.wa { border-color: #1d8f4e; color: #1d8f4e; margin-left: auto; }
+.sheet-warn { margin: 0 0 12px; padding: 8px 12px; background: #e9a23b22; border-left: 3px solid #e9a23b; font-size: 15px; }
+.badge.extra { background: #15110d14; color: #15110dcc; }
+.remind-days { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.remind-days .act.on { background: var(--ink); color: var(--paper); }
+.remind-info { margin: 0 0 12px; font-size: 16px; }
 .act[disabled] { opacity: .4; cursor: wait; }
 
 @media (prefers-reduced-motion: reduce) {

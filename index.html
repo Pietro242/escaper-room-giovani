@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@400;700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <!-- shared SVG symbols -->
@@ -98,7 +98,7 @@
       <h1 class="title">Escape Room</h1>
       <div class="rule"></div>
       <p class="hashtag">#NESCIDICCADINTRASITAFIRI</p>
-      <p class="when"><span>27 — 31 dicembre</span><i aria-hidden="true">·</i><span class="js-luogo">Salemi</span></p>
+      <p class="when"><span>27 — 31 dicembre</span><i aria-hidden="true">·</i><span class="js-luogo">Società Operaia, Salemi</span></p>
       <div class="cta">
         <a class="btn btn-primary" href="#prenota">Prenota la tua fascia</a>
         <a class="btn btn-ghost" href="#classifica">Vedi la classifica</a>
@@ -200,7 +200,7 @@
         <button class="btn btn-primary wide" type="submit">Entra</button>
       </form>
       <div class="staff-area" hidden>
-        <div class="tabs"><button type="button" data-tab="list" class="on">Richieste<span class="js-pending-count"></span></button><button type="button" data-tab="score">Aggiungi tempo</button></div>
+        <div class="tabs"><button type="button" data-tab="list" class="on">Richieste<span class="js-pending-count"></span></button><button type="button" data-tab="remind">Promemoria</button><button type="button" data-tab="score">Aggiungi tempo</button></div>
         <form class="score-form" data-pane="score" hidden>
           <label>Squadra<input name="team" required maxlength="40" list="teamList"></label>
           <datalist id="teamList"></datalist>
@@ -214,11 +214,12 @@
           <button class="btn btn-primary wide" type="submit">Pubblica in classifica</button>
         </form>
         <div class="booking-list" data-pane="list"></div>
+        <div class="remind" data-pane="remind" hidden></div>
       </div>
     </div>
   </dialog>
 
-  <script src="config.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="config.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ window.ESCAPE_CONFIG = {
   // Giocatori per squadra (numero fisso)
   PLAYERS: 5,
 
-  LUOGO: 'Salemi (TP)',
+  LUOGO: 'Società Operaia, Salemi',
 
   CONTATTI: [
     { nome: 'Emanuele', telefono: '3893415009' },

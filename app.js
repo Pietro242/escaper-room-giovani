@@ -19,6 +19,12 @@
   const dayLabel = (d) => { const x = parseDay(d); return `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`; };
   const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   const pretty = (tel) => tel.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3');
+  // Toglie spazi e prefisso +39/0039; vuoto se non sembra un numero italiano (es. due numeri nella stessa cella)
+  const cleanTel = (v) => {
+    let t = String(v ?? '').replace(/\D/g, '').replace(/^00/, '');
+    if (t.length > 10 && t.startsWith('39')) t = t.slice(2);
+    return /^3\d{8,9}$|^0\d{5,10}$/.test(t) ? t : '';
+  };
   const slotsFor = (d) => [...((C.DAY_SLOTS || {})[d] || C.SLOTS)].sort();
   const ranked = (rows) => [...rows].sort((a, b) =>
     (a.failed - b.failed) || (a.failed ? 0 : a.seconds - b.seconds) || (a.hints - b.hints));
@@ -275,9 +281,63 @@
   let staffBookings = [];
   let staffCancelled = [];
 
+  // Nel foglio si possono aggiungere a mano giorni e orari che non sono in config.js: lo staff li vede lo stesso.
+  const readable = (b) => /^\d{4}-\d\d-\d\d$/.test(b.day) && /^\d\d:\d\d$/.test(b.slot);
+  const staffDays = () => [...new Set([...C.DAYS, ...staffBookings.filter(readable).map((b) => b.day)])].sort();
+  const staffSlots = (d) => [...new Set([...(C.DAYS.includes(d) ? slotsFor(d) : []), ...staffBookings.filter((b) => readable(b) && b.day === d).map((b) => b.slot)])].sort();
+  const isExtra = (d, s) => !C.DAYS.includes(d) || !slotsFor(d).includes(s);
+  // Conferma/Rifiuta usano il codice: senza un codice unico si rischia di cambiare la riga sbagliata
+  const hasCode = (b) => !!b.code && staffBookings.filter((x) => x.code === b.code).length === 1;
+
+  // ---------------------------------------------------------------- promemoria WhatsApp
+  const SENT_KEY = 'escape-promemoria-v1';
+  const sentId = (b) => [b.day, b.slot, b.team].join('|');
+  const readSent = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY)) || {}; } catch { return {}; } };
+  const setSent = (id, on) => {
+    try { localStorage.setItem(SENT_KEY, JSON.stringify({ ...readSent(), [id]: on })); } catch { /* storage disabled */ }
+  };
+  let remindDay = null;
+
+  function daysAway(day) {
+    const t = new Date();
+    return Math.round((parseDay(day) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  }
+
+  function reminderText(b) {
+    const n = daysAway(b.day);
+    const when = `${n === 0 ? 'di oggi, ' : n === 1 ? 'di domani, ' : 'di '}${dayLabel(b.day)}, alle ${b.slot}`;
+    return `Ciao ${b.name}! Ti ricordiamo l'Escape Room ${when} con la squadra "${b.team}". Ci vediamo alla ${C.LUOGO}. Venite tutti e ${C.PLAYERS} e arrivate 10 minuti prima. Almeno uno di voi deve conoscere le regole del Blackjack. Ci confermi che ci siete? Se avete un imprevisto, scrivici subito. #NESCIDICCADINTRASITAFIRI`;
+  }
+
+  function renderReminders() {
+    const box = $('.remind');
+    const days = staffDays().filter((d) => daysAway(d) >= 0);
+    if (!days.length) { box.innerHTML = '<p class="remind-info">Non ci sono più giornate in programma.</p>'; return; }
+    if (!days.includes(remindDay)) remindDay = days.find((d) => daysAway(d) >= 1) || days[0];
+    const sent = readSent();
+    const day = staffBookings.filter((b) => readable(b) && b.day === remindDay).sort((a, b) => a.slot.localeCompare(b.slot));
+    const teams = day.filter((b) => b.status === 'Confermata');
+    const waiting = day.filter((b) => b.status === 'In attesa').length;
+    const done = teams.filter((b) => sent[sentId(b)]).length;
+    box.innerHTML = `<div class="remind-days">${days.map((d) => `<button type="button" class="act${d === remindDay ? ' on' : ''}" data-rday="${esc(d)}">${WEEKDAYS[parseDay(d).getDay()].slice(0, 3)} ${parseDay(d).getDate()}</button>`).join('')}</div>
+      <p class="remind-info">${teams.length ? `${done} di ${teams.length} inviati. Il segno resta solo su questo dispositivo.` : 'Nessuna squadra confermata in questo giorno.'}</p>
+      ${waiting ? `<p class="sheet-warn">${waiting === 1 ? 'Una squadra è ancora in attesa e non compare' : `${waiting} squadre sono ancora in attesa e non compaiono`} qui: prima va confermata in Richieste.</p>` : ''}
+      ${teams.map((b, i) => {
+        const tel = cleanTel(b.phone), ok = !!sent[sentId(b)];
+        return `<div class="req ${ok ? 'ok' : 'wait'}"><div class="req-head"><span class="team">${esc(b.slot)} · ${esc(b.team)}</span><span class="badge">${ok ? 'Inviato' : 'Da inviare'}</span></div>
+          <div class="req-body">${esc(b.name)} · ${tel ? esc(pretty(tel)) : `numero da controllare nel foglio: ${esc(b.phone) || 'manca'}`}</div>
+          <div class="req-acts">${ok ? `<button type="button" class="act ghost" data-undo="${i}">Segna da inviare</button>` : ''}
+          ${tel ? `<a class="act wa" data-send="${i}" href="https://wa.me/39${tel}?text=${encodeURIComponent(reminderText(b))}" target="_blank" rel="noopener">${ok ? 'Invia di nuovo' : 'Invia promemoria'}</a>` : ''}</div></div>`;
+      }).join('')}`;
+    $$('[data-rday]', box).forEach((x) => x.addEventListener('click', () => { remindDay = x.dataset.rday; renderReminders(); }));
+    // il ridisegno aspetta che il link si sia aperto
+    $$('[data-send]', box).forEach((x) => x.addEventListener('click', () => { setSent(sentId(teams[x.dataset.send]), true); setTimeout(renderReminders, 300); }));
+    $$('[data-undo]', box).forEach((x) => x.addEventListener('click', () => { setSent(sentId(teams[x.dataset.undo]), false); renderReminders(); }));
+  }
+
   function waText(b) {
     const when = `${dayLabel(b.day)} alle ${b.slot}`;
-    if (b.status === 'Confermata') return `Ciao ${b.name}! La prenotazione della squadra "${b.team}" per l'Escape Room è CONFERMATA: ${when}. Vi aspettiamo qualche minuto prima. #NESCIDICCADINTRASITAFIRI`;
+    if (b.status === 'Confermata') return `Ciao ${b.name}! La prenotazione della squadra "${b.team}" per l'Escape Room è CONFERMATA: ${when}. Vi aspettiamo alla ${C.LUOGO}, qualche minuto prima. #NESCIDICCADINTRASITAFIRI`;
     if (b.status === 'Rifiutata') return `Ciao ${b.name}, purtroppo non possiamo confermare la fascia di ${when} per l'Escape Room. Vuoi scegliere un altro orario? Rispondi a questo messaggio.`;
     return `Ciao ${b.name}, abbiamo ricevuto la richiesta della squadra "${b.team}" per l'Escape Room (${when}).`;
   }
@@ -286,31 +346,35 @@
     const list = $('.booking-list');
     const waiting = staffBookings.filter((b) => b.status === 'In attesa').length;
     $('.js-pending-count').textContent = waiting ? ` (${waiting})` : '';
-    list.innerHTML = C.DAYS.map((d) => {
-      const slots = slotsFor(d).map((s) => {
+    const odd = staffBookings.filter((b) => !readable(b));
+    const warn = odd.length ? `<p class="sheet-warn">Nel foglio ci sono righe con giorno o orario non leggibili: ${odd.map((b) => `<b>${esc(b.team || `riga ${b.row}`)}</b> (${esc(b.day) || 'giorno mancante'}, ${esc(b.slot) || 'orario mancante'})`).join('; ')}. Scrivili così: 2026-12-27 e 10:30.</p>` : '';
+    list.innerHTML = warn + staffDays().map((d) => {
+      const slots = staffSlots(d).map((s) => {
         const reqs = staffBookings.filter((b) => b.day === d && b.slot === s)
           .sort((a, b) => isActive(b) - isActive(a) || String(b.created).localeCompare(String(a.created)));
         const off = staffCancelled.some((c) => c.day === d && c.slot === s);
         const hasActive = reqs.some(isActive);
-        const slotBtn = off
+        // lo script accetta "Annulla fascia" solo per gli orari del sito
+        const slotBtn = isExtra(d, s) ? '<span class="badge extra">Orario aggiunto a mano</span>' : off
           ? `<button type="button" class="act ghost slot-btn" data-day="${d}" data-slot="${s}" data-cancel="0">Riapri fascia</button>`
           : `<button type="button" class="act no slot-btn" data-day="${d}" data-slot="${s}" data-cancel="1">Annulla fascia</button>`;
         const head = `<div class="slot-head">${off ? '<span class="badge off">Fascia annullata</span>' : hasActive ? '' : '<span class="none">libera</span>'}${slotBtn}</div>`;
         return `<div class="slotgrp${off ? ' cancelled' : ''}"><b>${s}</b><div>${head}${reqs.map((b) => {
-          const tel = String(b.phone).replace(/\D/g, '');
+          const tel = cleanTel(b.phone);
           return `<div class="req ${STATUS_CLS[b.status] || 'wait'}">
             <div class="req-head"><span class="team">${esc(b.team)}</span><span class="badge">${esc(b.status)}</span></div>
-            <div class="req-body">${esc(b.name)} · ${esc(b.players)} pers. · <a href="tel:+39${esc(tel)}">${esc(pretty(tel))}</a>${b.participants && b.participants.length ? `<span class="req-players">Con: ${esc([].concat(b.participants).join(', '))}</span>` : ''}${b.note ? `<br><i>${esc(b.note)}</i>` : ''}</div>
+            <div class="req-body">${esc(b.name)} · ${esc(b.players)} pers. · ${tel ? `<a href="tel:+39${tel}">${esc(pretty(tel))}</a>` : esc(b.phone) || 'telefono mancante'}${b.participants && b.participants.length ? `<span class="req-players">Con: ${esc([].concat(b.participants).join(', '))}</span>` : ''}${b.note ? `<br><i>${esc(b.note)}</i>` : ''}</div>
             <div class="req-acts">
-              ${b.status === 'In attesa' ? `<button type="button" class="act ok" data-code="${esc(b.code)}" data-d="confirm">Conferma</button><button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Rifiuta</button>`
+              ${!hasCode(b) ? '<span class="none">Per cambiare lo stato usa il foglio: il codice manca o è doppio.</span>' : b.status === 'In attesa' ? `<button type="button" class="act ok" data-code="${esc(b.code)}" data-d="confirm">Conferma</button><button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Rifiuta</button>`
                 : b.status === 'Confermata' ? `<button type="button" class="act no" data-code="${esc(b.code)}" data-d="reject">Annulla prenotazione</button>`
                 : (hasActive || off) ? '' : `<button type="button" class="act ghost" data-code="${esc(b.code)}" data-d="reset">Rimetti in attesa</button>`}
-              <a class="act wa" href="https://wa.me/39${esc(tel)}?text=${encodeURIComponent(waText(b))}" target="_blank" rel="noopener">WhatsApp</a>
+              ${tel ? `<a class="act wa" href="https://wa.me/39${tel}?text=${encodeURIComponent(waText(b))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
             </div></div>`;
         }).join('')}</div></div>`;
       }).join('');
       return `<p class="bday">${esc(dayLabel(d))}</p>${slots}`;
     }).join('');
+    renderReminders();
     $$('.act[data-d]', list).forEach((btn) => btn.addEventListener('click', () => decide(btn)));
     $$('.slot-btn', list).forEach((btn) => btn.addEventListener('click', () => toggleSlot(btn)));
     $('#teamList').innerHTML = [...new Set(staffBookings.filter((b) => b.status === 'Confermata').map((b) => b.team))].map((t) => `<option value="${esc(t)}">`).join('');
@@ -374,7 +438,7 @@
   $$('.tabs button', staffDlg).forEach((b) => b.addEventListener('click', () => {
     $$('.tabs button', staffDlg).forEach((x) => x.classList.toggle('on', x === b));
     $$('[data-pane]', staffDlg).forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; });
-    if (b.dataset.tab === 'list') loadBookings();
+    if (b.dataset.tab !== 'score') loadBookings();
   }));
 
   const scoreForm = $('.score-form');
