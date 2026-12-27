@@ -228,6 +228,7 @@ h3 { font-size: clamp(28px, 4.5vw, 40px); }
 .board li .tm { font-weight: 800; letter-spacing: 1px; font-size: 24px; }
 .board li small { display: block; font-size: 13px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
 .board li.fail .tm { color: #c9544e; font-size: 15px; letter-spacing: 3px; }
+.board li.fail.pc .tm { font-size: 24px; letter-spacing: 1px; }
 .board-meta, .empty-board { color: var(--muted); font-size: 15px; letter-spacing: 2px; }
 .empty-board { font-family: var(--italic); font-style: italic; font-size: clamp(22px, 4vw, 32px); letter-spacing: 0; color: var(--cream); text-align: center; margin: 10px 0 0; }
 
@@ -286,6 +287,8 @@ dialog[open] .paper { animation: slidein .35s cubic-bezier(.2,.9,.3,1.1) both; }
 .players-list input { margin-top: 0; }
 .req-players { display: block; margin-top: 4px; color: #15110dbb; }
 .paper .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper .row[hidden] { display: none; }
+.games-hint { margin: -6px 0 14px; font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--red); }
 .paper .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .paper .btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .paper .btn-primary:hover { background: #2b241c; }

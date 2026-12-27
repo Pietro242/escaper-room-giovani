@@ -27,7 +27,9 @@
   };
   const slotsFor = (d) => [...((C.DAY_SLOTS || {})[d] || C.SLOTS)].sort();
   const ranked = (rows) => [...rows].sort((a, b) =>
-    (a.failed - b.failed) || (a.failed ? 0 : a.seconds - b.seconds) || (a.hints - b.hints));
+    (a.failed - b.failed) || (a.failed ? (b.games ?? -1) - (a.games ?? -1) : a.seconds - b.seconds) || (a.hints - b.hints));
+  // Percentuale di chi non è uscito: giochi fatti sul totale. null se i giochi non sono stati inseriti
+  const percent = (games) => (games == null ? null : Math.round(games / C.GIOCHI * 100));
 
   // ---------------------------------------------------------------- data layer
   const demoStore = {
@@ -99,9 +101,9 @@
       return { ok: true, bookings: d.bookings, cancelled: d.cancelled };
     }
     if (b.action === 'score') {
-      d.scores.push({ team: b.team, seconds: b.seconds, hints: b.hints, failed: b.failed, day: new Date().toISOString().slice(0, 10) });
+      d.scores.push({ team: b.team, seconds: b.seconds, hints: b.hints, failed: b.failed, games: b.failed ? b.games : null, day: new Date().toISOString().slice(0, 10) });
       demoStore.save(d);
-      return { ok: true };
+      return { ok: true, games: b.failed ? b.games : null };
     }
     return { ok: false, error: 'azione' };
   }
@@ -189,10 +191,10 @@
     }).join('');
     const topIdx = new Set(rows.slice(0, 3).filter((r) => !r.failed));
     $('.board').innerHTML = rows.filter((r) => !topIdx.has(r)).map((r) => {
-      const pos = rows.indexOf(r) + 1;
-      return `<li class="${r.failed ? 'fail' : ''}" style="animation-delay:${Math.min(pos, 12) * 0.04}s"><span class="pos">${r.failed ? '✕' : pos}</span>
-        <span class="nm">${esc(r.team)}<small>${r.failed ? 'non usciti' : r.hints ? `${r.hints} indizi` : 'senza indizi'}</small></span>
-        <span class="tm">${r.failed ? 'BLOCCATI' : fmtTime(r.seconds)}</span></li>`;
+      const pos = rows.indexOf(r) + 1, pc = r.failed ? percent(r.games) : null;
+      return `<li class="${r.failed ? 'fail' : ''}${pc == null ? '' : ' pc'}" style="animation-delay:${Math.min(pos, 12) * 0.04}s"><span class="pos">${r.failed ? '✕' : pos}</span>
+        <span class="nm">${esc(r.team)}<small>${r.failed ? `non usciti${pc == null ? '' : ` · ${r.games} giochi su ${C.GIOCHI}`}` : r.hints ? `${r.hints} indizi` : 'senza indizi'}</small></span>
+        <span class="tm">${pc != null ? `${pc}%` : r.failed ? 'BLOCCATI' : fmtTime(r.seconds)}</span></li>`;
     }).join('');
     const meta = $('#boardMeta');
     if (!rows.length) {
@@ -442,9 +444,21 @@
   }));
 
   const scoreForm = $('.score-form');
-  scoreForm.failed.addEventListener('change', () => {
-    scoreForm.min.required = scoreForm.sec.required = !scoreForm.failed.checked;
-  });
+  // Usciti: si chiede il tempo. Non usciti: si chiedono i giochi fatti e la percentuale si calcola da sola
+  function syncScore() {
+    const f = scoreForm, failed = f.failed.checked, n = f.games.value;
+    f.min.required = f.sec.required = !failed;
+    f.games.required = failed;
+    $('.js-time', f).hidden = failed;
+    $('.js-games', f).hidden = !failed;
+    const ok = n !== '' && Number.isInteger(Number(n)) && n >= 0 && n <= C.GIOCHI;
+    $('.js-percent', f).textContent = ok ? `${n} su ${C.GIOCHI} = ${percent(Number(n))}%` : `Da 0 a ${C.GIOCHI}: la percentuale si calcola da sola.`;
+  }
+  scoreForm.games.max = C.GIOCHI;
+  scoreForm.failed.addEventListener('change', syncScore);
+  scoreForm.games.addEventListener('input', syncScore);
+  scoreForm.addEventListener('reset', () => setTimeout(syncScore));
+  syncScore();
   scoreForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = scoreForm, err = $('.form-error', f), btn = $('button[type=submit]', f);
@@ -452,10 +466,16 @@
     const seconds = failed ? 0 : Number(f.min.value || 0) * 60 + Number(f.sec.value || 0);
     if (!f.team.value.trim()) return (err.textContent = 'Scrivi il nome della squadra.');
     if (!failed && seconds <= 0) return (err.textContent = 'Inserisci il tempo.');
+    const games = failed ? Number(f.games.value) : null;
+    if (failed && (f.games.value === '' || !Number.isInteger(games) || games < 0 || games > C.GIOCHI)) return (err.textContent = `Scrivi quanti giochi hanno fatto, da 0 a ${C.GIOCHI}.`);
     btn.disabled = true; err.textContent = '';
     try {
-      const res = await apiPost({ action: 'score', pin: staffPin, team: f.team.value.trim(), seconds, hints: Number(f.hints.value || 0), failed });
+      const res = await apiPost({ action: 'score', pin: staffPin, team: f.team.value.trim(), seconds, hints: Number(f.hints.value || 0), failed, games });
       if (!res.ok) { err.textContent = res.error === 'pin' ? 'PIN non valido.' : 'Non salvato, riprova.'; return; }
+      if (failed && res.games == null) { // backend non ancora aggiornato: la riga c'è, i giochi no
+        err.textContent = 'Squadra salvata, ma senza percentuale: va aggiornato Code.gs. Non inserirla di nuovo.';
+        f.reset(); refresh(); return;
+      }
       err.style.color = '#2f6b46'; err.textContent = 'Pubblicato in classifica ✓';
       setTimeout(() => { err.textContent = ''; err.style.color = ''; }, 2500);
       f.reset();

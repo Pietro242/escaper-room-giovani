@@ -17,6 +17,9 @@ window.ESCAPE_CONFIG = {
   // Giocatori per squadra (numero fisso)
   PLAYERS: 5,
 
+  // Giochi totali dell'escape room (uguale a GAMES in backend/Code.gs): serve per la percentuale di chi non esce
+  GIOCHI: 15,
+
   LUOGO: 'Società Operaia, Salemi',
 
   CONTATTI: [
