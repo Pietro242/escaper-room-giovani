@@ -27,7 +27,7 @@
   };
   const slotsFor = (d) => [...((C.DAY_SLOTS || {})[d] || C.SLOTS)].sort();
   const ranked = (rows) => [...rows].sort((a, b) =>
-    (a.failed - b.failed) || (a.failed ? (b.games ?? -1) - (a.games ?? -1) : a.seconds - b.seconds) || (a.hints - b.hints));
+    (a.failed - b.failed) || (a.failed ? (b.games ?? -1) - (a.games ?? -1) : a.seconds - b.seconds));
   // Percentuale di chi non è uscito: giochi fatti sul totale. null se i giochi non sono stati inseriti
   const percent = (games) => (games == null ? null : Math.round(games / C.GIOCHI * 100));
 
@@ -186,14 +186,13 @@
       if (!r || r.failed) return `<div class="pcard empty ${cls[i]}"><span class="team">${i + 1}°</span><span class="h">posto libero</span></div>`;
       return `<div class="pcard ${cls[i]}" style="animation-delay:${i * 0.12}s">
         <span class="rank">${ranks[i]}</span><span class="rank br">${ranks[i]}</span>
-        <span class="h">${i + 1}° posto</span><span class="team">${esc(r.team)}</span><span class="t">${fmtTime(r.seconds)}</span>
-        <span class="h">${r.hints ? `${r.hints} ${r.hints === 1 ? 'indizio' : 'indizi'}` : 'senza indizi'}</span></div>`;
+        <span class="h">${i + 1}° posto</span><span class="team">${esc(r.team)}</span><span class="t">${fmtTime(r.seconds)}</span></div>`;
     }).join('');
     const topIdx = new Set(rows.slice(0, 3).filter((r) => !r.failed));
     $('.board').innerHTML = rows.filter((r) => !topIdx.has(r)).map((r) => {
       const pos = rows.indexOf(r) + 1, pc = r.failed ? percent(r.games) : null;
       return `<li class="${r.failed ? 'fail' : ''}${pc == null ? '' : ' pc'}" style="animation-delay:${Math.min(pos, 12) * 0.04}s"><span class="pos">${r.failed ? '✕' : pos}</span>
-        <span class="nm">${esc(r.team)}<small>${r.failed ? `non usciti${pc == null ? '' : ` · ${r.games} giochi su ${C.GIOCHI}`}` : r.hints ? `${r.hints} indizi` : 'senza indizi'}</small></span>
+        <span class="nm">${esc(r.team)}<small>${r.failed ? `non usciti${pc == null ? '' : ` · ${r.games} giochi su ${C.GIOCHI}`}` : 'usciti'}</small></span>
         <span class="tm">${pc != null ? `${pc}%` : r.failed ? 'BLOCCATI' : fmtTime(r.seconds)}</span></li>`;
     }).join('');
     const meta = $('#boardMeta');
@@ -470,7 +469,7 @@
     if (failed && (f.games.value === '' || !Number.isInteger(games) || games < 0 || games > C.GIOCHI)) return (err.textContent = `Scrivi quanti giochi hanno fatto, da 0 a ${C.GIOCHI}.`);
     btn.disabled = true; err.textContent = '';
     try {
-      const res = await apiPost({ action: 'score', pin: staffPin, team: f.team.value.trim(), seconds, hints: Number(f.hints.value || 0), failed, games });
+      const res = await apiPost({ action: 'score', pin: staffPin, team: f.team.value.trim(), seconds, hints: 0, failed, games });
       if (!res.ok) { err.textContent = res.error === 'pin' ? 'PIN non valido.' : 'Non salvato, riprova.'; return; }
       if (failed && res.games == null) { // backend non ancora aggiornato: la riga c'è, i giochi no
         err.textContent = 'Squadra salvata, ma senza percentuale: va aggiornato Code.gs. Non inserirla di nuovo.';
